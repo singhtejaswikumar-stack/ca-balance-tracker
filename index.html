@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CA Balance Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 90px;
+    }
+
+    /* HEADER */
+    .app-header {
+      padding: 20px 16px 12px 16px;
+      background-color: #000000;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+    }
+
+    .app-date {
+      font-size: 13px;
+      color: #888888;
+      margin-top: 2px;
+    }
+
+    /* TAB NAVIGATION */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      height: 64px;
+      background-color: #0d0d0d;
+      border-top: 1px solid #1f1f1f;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .tab-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: #888888;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .tab-button.active {
+      color: #a78bfa;
+    }
+
+    .tab-icon {
+      font-size: 17px;
+    }
+
+    /* SCREEN CONTAINERS */
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* CARDS & FORM ELEMENTS */
+    .card {
+      background-color: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 0 16px 14px 16px;
+    }
+
+    .field-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-subtext {
+      font-size: 12px;
+      color: #888888;
+      margin-top: 3px;
+      margin-bottom: 10px;
+    }
+
+    .text-input {
+      width: 100%;
+      background-color: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      margin-top: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: #a78bfa;
+    }
+
+    .text-input::placeholder {
+      color: #555555;
+    }
+
+    /* TOGGLE PILLS (Movement) */
+    .toggle-container {
+      display: flex;
+      background-color: #161616;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      margin-top: 8px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #888888;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn.active {
+      background-color: #a78bfa;
+      color: #000000;
+    }
+
+    .movement-minutes-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .movement-minutes-wrap.visible {
+      display: block;
+    }
+
+    /* STRESS CIRCULAR BUTTONS */
+    .stress-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stress-btn {
+      flex: 1;
+      aspect-ratio: 1 / 1;
+      max-width: 54px;
+      border-radius: 50%;
+      border: 1px solid #2a2a2a;
+      background-color: #161616;
+      color: #888888;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stress-btn.active {
+      background-color: #a78bfa;
+      color: #000000;
+      border-color: #a78bfa;
+      transform: scale(1.06);
+    }
+
+    /* MOOD GRID */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .mood-btn {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      background-color: #161616;
+      color: #888888;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mood-btn.active {
+      background-color: #a78bfa;
+      color: #000000;
+      border-color: #a78bfa;
+    }
+
+    /* PRIMARY SAVE & UTILITY BUTTONS */
+    .save-btn {
+      margin: 8px 16px 24px 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+      color: #000000;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      background-color: #161616;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-btn:hover {
+      border-color: #a78bfa;
+    }
+
+    .action-btn.danger {
+      background-color: #1a0808;
+      border-color: #4a1515;
+      color: #f87171;
+    }
+
+    .action-btn.danger:hover {
+      border-color: #f87171;
+      background-color: #2a0c0c;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1f1f1f;
+      border: 1px solid #333333;
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* BURNOUT RISK BANNER */
+    .burnout-banner {
+      background-color: #1c150c;
+      border: 1px solid #523a16;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 0 16px 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .burnout-icon {
+      font-size: 20px;
+    }
+
+    .burnout-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fbbf24;
+      line-height: 1.35;
+    }
+
+    /* DASHBOARD STYLING */
+    .dashboard-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 4px 16px 14px 16px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 0 16px;
+      margin-bottom: 16px;
+    }
+
+    .heatmap-tile {
+      aspect-ratio: 1 / 1.4;
+      border-radius: 10px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      border: 2px solid transparent;
+      user-select: none;
+    }
+
+    .heatmap-tile.selected {
+      border-color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .tile-day {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .tile-date {
+      font-size: 10px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .tile-status {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.2px;
+      padding: 2px 2px;
+      border-radius: 4px;
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* DASHBOARD DETAIL CARD */
+    .detail-card {
+      background-color: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      padding: 18px;
+      margin: 0 16px 16px 16px;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .detail-date {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .detail-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    .detail-empty {
+      color: #888888;
+      font-size: 14px;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .detail-item-label {
+      color: #888888;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-item-value {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* TRENDS SCREEN STYLING */
+    .range-selector {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px;
+      margin-bottom: 14px;
+    }
+
+    .range-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #2a2a2a;
+      background-color: #121212;
+      color: #888888;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .range-btn.active {
+      background-color: #a78bfa;
+      color: #000000;
+      border-color: #a78bfa;
+    }
+
+    .chart-card {
+      background-color: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 0 16px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 220px;
+      position: relative;
+    }
+
+    svg.trends-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* MODAL DIALOG (Double Confirmation) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: #111111;
+      border: 1px solid #2e2e2e;
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f87171;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #cccccc;
+      line-height: 1.4;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">CA Balance Tracker</h1>
+        <div class="app-date" id="currentDateDisplay"></div>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: TODAY -->
+    <main id="todayScreen" class="screen active">
+
+      <!-- 1. SLEEP HOURS -->
+      <div class="card">
+        <label for="sleepInput" class="field-label">😴 Sleep</label>
+        <input type="number" id="sleepInput" class="text-input" step="0.5" min="0" max="24" placeholder="hours">
+      </div>
+
+      <!-- 2. NON-STUDY SCREEN TIME -->
+      <div class="card">
+        <label for="screenTimeInput" class="field-label">📱 Screen Time</label>
+        <div class="field-subtext">phone / social / entertainment</div>
+        <input type="number" id="screenTimeInput" class="text-input" step="0.5" min="0" max="24" placeholder="hours">
+      </div>
+
+      <!-- 3. PHYSICAL MOVEMENT -->
+      <div class="card">
+        <div class="field-label">🏃 Movement</div>
+        <div class="toggle-container">
+          <button type="button" class="toggle-btn" id="movementNoBtn" onclick="setMovement(false)">No</button>
+          <button type="button" class="toggle-btn" id="movementYesBtn" onclick="setMovement(true)">Yes</button>
+        </div>
+        <div class="movement-minutes-wrap" id="movementMinsWrap">
+          <input type="number" id="movementMinsInput" class="text-input" min="0" max="300" placeholder="minutes">
+        </div>
+      </div>
+
+      <!-- 4. STRESS LEVEL -->
+      <div class="card">
+        <div class="field-label">😰 Stress</div>
+        <div class="field-subtext">1 = calm · 5 = overwhelmed</div>
+        <div class="stress-container">
+          <button type="button" class="stress-btn" onclick="setStress(1)">1</button>
+          <button type="button" class="stress-btn" onclick="setStress(2)">2</button>
+          <button type="button" class="stress-btn" onclick="setStress(3)">3</button>
+          <button type="button" class="stress-btn" onclick="setStress(4)">4</button>
+          <button type="button" class="stress-btn" onclick="setStress(5)">5</button>
+        </div>
+      </div>
+
+      <!-- 5. MOOD -->
+      <div class="card">
+        <div class="field-label">😸 Mood</div>
+        <div class="mood-grid">
+          <button type="button" class="mood-btn" onclick="setMood('Good')">😸 Good</button>
+          <button type="button" class="mood-btn" onclick="setMood('Okay')">😺 Okay</button>
+          <button type="button" class="mood-btn" onclick="setMood('Low')">😿 Low</button>
+          <button type="button" class="mood-btn" onclick="setMood('Struggling')">🙀 Struggling</button>
+        </div>
+      </div>
+
+      <!-- 6. PRIVATE NOTE -->
+      <div class="card">
+        <label for="noteInput" class="field-label">📝 Note</label>
+        <input type="text" id="noteInput" class="text-input" placeholder="anything on your mind... (private)">
+      </div>
+
+      <!-- SAVE BUTTON -->
+      <button type="button" id="saveBtn" class="save-btn" onclick="handleExplicitSave()">Save Day</button>
+
+    </main>
+
+    <!-- SCREEN 2: DASHBOARD -->
+    <main id="dashboardScreen" class="screen">
+      <!-- BURNOUT BANNER (IF TRIGGERED) -->
+      <div id="burnoutBannerWrap"></div>
+
+      <h2 class="dashboard-title">Last 7 Days</h2>
+      
+      <!-- HEATMAP 7 TILES -->
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+
+      <!-- DETAIL CARD -->
+      <div class="detail-card" id="detailCard"></div>
+    </main>
+
+    <!-- SCREEN 3: TRENDS -->
+    <main id="trendsScreen" class="screen">
+      <h2 class="dashboard-title">Balance Score Trends</h2>
+
+      <div class="range-selector">
+        <button type="button" class="range-btn active" onclick="setTrendsRange(7, this)">7 Days</button>
+        <button type="button" class="range-btn" onclick="setTrendsRange(14, this)">14 Days</button>
+        <button type="button" class="range-btn" onclick="setTrendsRange(30, this)">30 Days</button>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-container" id="chartContainer"></div>
+      </div>
+
+      <div class="detail-card" id="trendsDetailCard">
+        <div class="detail-empty">Tap any data point on the chart to view details</div>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: SETTINGS -->
+    <main id="settingsScreen" class="screen">
+      <h2 class="dashboard-title">Settings</h2>
+
+      <!-- THRESHOLDS -->
+      <div class="card">
+        <div class="field-label">🎯 Personal Thresholds</div>
+        <div class="field-subtext">Customize what ideal sleep & stress mean for you</div>
+
+        <label for="targetSleepInput" class="field-subtext" style="margin-top: 10px; display: block;">Target Minimum Sleep (hours):</label>
+        <input type="number" id="targetSleepInput" class="text-input" step="0.5" min="4" max="12" value="7">
+
+        <label for="burnoutSleepInput" class="field-subtext" style="margin-top: 10px; display: block;">Low Sleep Burnout Threshold (hours):</label>
+        <input type="number" id="burnoutSleepInput" class="text-input" step="0.5" min="3" max="10" value="6">
+
+        <label for="burnoutStressInput" class="field-subtext" style="margin-top: 10px; display: block;">High Stress Burnout Level (1-5):</label>
+        <input type="number" id="burnoutStressInput" class="text-input" step="1" min="1" max="5" value="4">
+
+        <button type="button" class="action-btn" style="margin-top: 14px;" onclick="saveThresholdSettings()">Save Thresholds</button>
+      </div>
+
+      <!-- DATA MANAGEMENT -->
+      <div class="card">
+        <div class="field-label">💾 Data Backup & Restore</div>
+        <div class="field-subtext">Export or import your tracking logs as JSON</div>
+
+        <button type="button" class="action-btn" onclick="exportDataJSON()">📥 Export Data (JSON)</button>
+        
+        <input type="file" id="importFileInput" class="hidden-file-input" accept=".json" onchange="handleImportFile(event)">
+        <button type="button" class="action-btn" onclick="document.getElementById('importFileInput').click()">📤 Import Data (JSON)</button>
+
+        <button type="button" class="action-btn danger" style="margin-top: 14px;" onclick="openResetModalStep1()">🗑️ Reset All Data</button>
+      </div>
+
+      <!-- PHASE 2 TEST / SIMULATION TOOL -->
+      <div class="card">
+        <div class="field-label">🧪 Hidden Test Tool (Phase 2)</div>
+        <div class="field-subtext">Simulate multi-day data to test the 3-day BurnoutRisk rule</div>
+
+        <button type="button" class="action-btn" onclick="simulate3BadDays()">⚠️ Simulate 3 Bad Days</button>
+        <button type="button" class="action-btn" onclick="simulateInterruptedStreak()">✅ Simulate Interrupted Streak</button>
+        <button type="button" class="action-btn danger" onclick="clearSimulatedData()">🧹 Clear Test Data</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="tab-bar">
+      <button type="button" class="tab-button active" id="tabBtn-today" onclick="switchTab('today')">
+        <span class="tab-icon">📅</span>
+        <span>Today</span>
+      </button>
+      <button type="button" class="tab-button" id="tabBtn-dashboard" onclick="switchTab('dashboard')">
+        <span class="tab-icon">📊</span>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="tab-button" id="tabBtn-trends" onclick="switchTab('trends')">
+        <span class="tab-icon">📈</span>
+        <span>Trends</span>
+      </button>
+      <button type="button" class="tab-button" id="tabBtn-settings" onclick="switchTab('settings')">
+        <span class="tab-icon">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">Saved ✓</div>
+
+    <!-- DOUBLE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="resetModal">
+      <div class="modal-card">
+        <div class="modal-title" id="modalTitle">Reset All Data?</div>
+        <div class="modal-text" id="modalText">This will permanently delete all your logged balance entries. Are you sure?</div>
+        
+        <div id="modalInputWrap" style="display: none;">
+          <div class="field-subtext" style="color: #f87171;">Type <strong>RESET</strong> to confirm:</div>
+          <input type="text" id="modalConfirmInput" class="text-input" placeholder="type RESET">
+        </div>
+
+        <div class="modal-buttons">
+          <button type="button" class="action-btn" style="flex: 1;" onclick="closeResetModal()">Cancel</button>
+          <button type="button" class="action-btn danger" id="modalConfirmBtn" style="flex: 1;" onclick="handleModalConfirm()">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // DATA KEYS & STATE
+    const STORAGE_KEY = 'ca_balance_tracker_logs';
+    const SETTINGS_KEY = 'ca_balance_tracker_settings';
+    
+    let currentMovement = null;
+    let currentStress = null;
+    let currentMood = null;
+    let toastTimeout = null;
+    let selectedDashboardDate = null;
+    let currentTrendsDays = 7;
+    let resetModalStep = 0;
+
+    // DEFAULT THRESHOLDS
+    let userSettings = {
+      targetSleepMin: 7,
+      burnoutSleep: 6,
+      burnoutStress: 4
+    };
+
+    // INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      document.getElementById('currentDateDisplay').textContent = getFormattedDate();
+      loadTodayData();
+
+      // INPUT EVENT LISTENERS FOR INSTANT AUTOSAVE
+      ['sleepInput', 'screenTimeInput', 'movementMinsInput', 'noteInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => triggerAutoSave());
+        }
+      });
+    });
+
+    // HELPER: Format date string as YYYY-MM-DD
+    function getTodayKey() {
+      const now = new Date();
+      return getFormattedKey(now);
+    }
+
+    function getFormattedKey(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // HELPER: Format readable date
+    function getFormattedDate(dateObj = new Date()) {
+      const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+      return dateObj.toLocaleDateString('en-US', options);
+    }
+
+    // LOAD & SAVE SETTINGS
+    function loadSettings() {
+      try {
+        const data = localStorage.getItem(SETTINGS_KEY);
+        if (data) {
+          userSettings = Object.assign({}, userSettings, JSON.parse(data));
+        }
+      } catch (e) {}
+
+      document.getElementById('targetSleepInput').value = userSettings.targetSleepMin;
+      document.getElementById('burnoutSleepInput').value = userSettings.burnoutSleep;
+      document.getElementById('burnoutStressInput').value = userSettings.burnoutStress;
+    }
+
+    function saveThresholdSettings() {
+      userSettings.targetSleepMin = parseFloat(document.getElementById('targetSleepInput').value) || 7;
+      userSettings.burnoutSleep = parseFloat(document.getElementById('burnoutSleepInput').value) || 6;
+      userSettings.burnoutStress = parseInt(document.getElementById('burnoutStressInput').value, 10) || 4;
+
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+        showSavedToast('Thresholds Saved ✓');
+      } catch (e) {}
+    }
+
+    // GET STORAGE LOGS
+    function getLogs() {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // SAVE LOGS
+    function saveLogs(logs) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      } catch (e) {
+        console.error('Failed to save logs', e);
+      }
+    }
+
+    // SHOW TOAST NOTIFICATION
+    function showSavedToast(text = 'Saved ✓') {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('visible');
+
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+      }
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 2000);
+    }
+
+    // BALANCE SCORE FORMULA
+    function calculateDayScore(entry) {
+      if (!entry) return null;
+
+      // 1. Sleep Score (max 40 pts)
+      let sleepScore = 0;
+      if (entry.sleep !== null && entry.sleep !== undefined && entry.sleep !== '') {
+        const h = parseFloat(entry.sleep);
+        if (!isNaN(h)) {
+          if (h >= 7 && h <= 9) {
+            sleepScore = 40;
+          } else if ((h >= 6 && h < 7) || (h >= 9.5 && h <= 10)) {
+            sleepScore = 30;
+          } else if ((h >= 5 && h < 6) || h > 10) {
+            sleepScore = 18;
+          } else if (h < 5) {
+            sleepScore = 0;
+          }
+        }
+      }
+
+      // 2. Stress Score (max 35 pts)
+      let stressScore = 0;
+      if (entry.stress) {
+        const s = parseInt(entry.stress, 10);
+        if (s === 1) stressScore = 35;
+        else if (s === 2) stressScore = 28;
+        else if (s === 3) stressScore = 20;
+        else if (s === 4) stressScore = 10;
+        else if (s === 5) stressScore = 0;
+      }
+
+      // 3. Mood Score (max 25 pts)
+      let moodScore = 0;
+      if (entry.mood === 'Good') moodScore = 25;
+      else if (entry.mood === 'Okay') moodScore = 18;
+      else if (entry.mood === 'Low') moodScore = 10;
+      else if (entry.mood === 'Struggling') moodScore = 0;
+
+      return sleepScore + stressScore + moodScore;
+    }
+
+    // GET SCORE COLOR & LABEL
+    function getScoreMeta(score) {
+      if (score === null || score === undefined) {
+        return { bg: '#1e1e1e', text: '#888888', label: '' };
+      }
+      if (score >= 70) {
+        return { bg: '#4ade80', text: '#000000', label: 'Balanced' };
+      } else if (score >= 40) {
+        return { bg: '#fbbf24', text: '#000000', label: 'Okay' };
+      } else {
+        return { bg: '#f87171', text: '#000000', label: 'Tough' };
+      }
+    }
+
+    // PHASE 2: BURNOUT RISK CHECK
+    function isBurnoutRiskActive() {
+      const logs = getLogs();
+      // Check 3 consecutive days ending today
+      for (let i = 0; i < 3; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dateKey = getFormattedKey(d);
+        const entry = logs[dateKey];
+
+        if (!entry) return false;
+
+        const sleep = parseFloat(entry.sleep);
+        const stress = parseInt(entry.stress, 10);
+
+        const isLowSleep = !isNaN(sleep) && sleep < userSettings.burnoutSleep;
+        const isHighStress = !isNaN(stress) && stress >= userSettings.burnoutStress;
+
+        if (!isLowSleep && !isHighStress) {
+          return false; // Broken streak
+        }
+      }
+      return true; // 3+ consecutive bad days
+    }
+
+    // UI UPDATES: MOVEMENT
+    function setMovement(hasMovement, autoSave = true) {
+      currentMovement = hasMovement;
+      const noBtn = document.getElementById('movementNoBtn');
+      const yesBtn = document.getElementById('movementYesBtn');
+      const wrap = document.getElementById('movementMinsWrap');
+
+      if (hasMovement === true) {
+        yesBtn.classList.add('active');
+        noBtn.classList.remove('active');
+        wrap.classList.add('visible');
+      } else if (hasMovement === false) {
+        noBtn.classList.add('active');
+        yesBtn.classList.remove('active');
+        wrap.classList.remove('visible');
+      } else {
+        noBtn.classList.remove('active');
+        yesBtn.classList.remove('active');
+        wrap.classList.remove('visible');
+      }
+
+      if (autoSave) triggerAutoSave();
+    }
+
+    // UI UPDATES: STRESS
+    function setStress(val, autoSave = true) {
+      currentStress = val;
+      const buttons = document.querySelectorAll('.stress-btn');
+      buttons.forEach((btn, idx) => {
+        if (idx + 1 === val) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (autoSave) triggerAutoSave();
+    }
+
+    // UI UPDATES: MOOD
+    function setMood(val, autoSave = true) {
+      currentMood = val;
+      const moodMap = { 'Good': 0, 'Okay': 1, 'Low': 2, 'Struggling': 3 };
+      const buttons = document.querySelectorAll('.mood-btn');
+      buttons.forEach((btn, idx) => {
+        if (idx === moodMap[val]) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (autoSave) triggerAutoSave();
+    }
+
+    // FORM DATA READ
+    function getFormData() {
+      return {
+        sleep: document.getElementById('sleepInput').value,
+        screenTime: document.getElementById('screenTimeInput').value,
+        movement: currentMovement,
+        movementMins: document.getElementById('movementMinsInput').value,
+        stress: currentStress,
+        mood: currentMood,
+        note: document.getElementById('noteInput').value
+      };
+    }
+
+    // AUTO SAVE
+    function triggerAutoSave() {
+      const todayKey = getTodayKey();
+      const data = getFormData();
+      const logs = getLogs();
+      logs[todayKey] = data;
+      saveLogs(logs);
+      showSavedToast();
+    }
+
+    function handleExplicitSave() {
+      triggerAutoSave();
+    }
+
+    // LOAD TODAY FORM DATA
+    function loadTodayData() {
+      const todayKey = getTodayKey();
+      const logs = getLogs();
+      const entry = logs[todayKey];
+
+      if (entry) {
+        document.getElementById('sleepInput').value = entry.sleep !== undefined ? entry.sleep : '';
+        document.getElementById('screenTimeInput').value = entry.screenTime !== undefined ? entry.screenTime : '';
+        document.getElementById('movementMinsInput').value = entry.movementMins !== undefined ? entry.movementMins : '';
+        document.getElementById('noteInput').value = entry.note !== undefined ? entry.note : '';
+        
+        setMovement(entry.movement, false);
+        setStress(entry.stress, false);
+        setMood(entry.mood, false);
+      }
+    }
+
+    // TAB SWITCHING
+    function switchTab(tabName) {
+      const screens = ['today', 'dashboard', 'trends', 'settings'];
+      screens.forEach(s => {
+        const scrEl = document.getElementById(`${s}Screen`);
+        const btnEl = document.getElementById(`tabBtn-${s}`);
+        if (s === tabName) {
+          scrEl.classList.add('active');
+          btnEl.classList.add('active');
+        } else {
+          scrEl.classList.remove('active');
+          btnEl.classList.remove('active');
+        }
+      });
+
+      if (tabName === 'dashboard') {
+        renderDashboard();
+      } else if (tabName === 'trends') {
+        renderTrendsChart();
+      }
+    }
+
+    // DASHBOARD RENDERER
+    function renderDashboard() {
+      // Burnout banner
+      const bannerWrap = document.getElementById('burnoutBannerWrap');
+      if (isBurnoutRiskActive()) {
+        bannerWrap.innerHTML = `
+          <div class="burnout-banner">
+            <span class="burnout-icon">🧡</span>
+            <span class="burnout-text">Burnout Risk — take a break today.</span>
+          </div>
+        `;
+      } else {
+        bannerWrap.innerHTML = '';
+      }
+
+      // Heatmap grid
+      const grid = document.getElementById('heatmapGrid');
+      grid.innerHTML = '';
+
+      const logs = getLogs();
+      const dates = [];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dates.push(d);
+      }
+
+      if (!selectedDashboardDate) {
+        selectedDashboardDate = getTodayKey();
+      }
+
+      dates.forEach(d => {
+        const dateKey = getFormattedKey(d);
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const dateFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+        const entry = logs[dateKey];
+        const score = calculateDayScore(entry);
+        const meta = getScoreMeta(score);
+
+        const tile = document.createElement('div');
+        tile.className = `heatmap-tile ${dateKey === selectedDashboardDate ? 'selected' : ''}`;
+        tile.style.backgroundColor = meta.bg;
+        tile.style.color = meta.text;
+
+        tile.innerHTML = `
+          <span class="tile-day">${dayName}</span>
+          <span class="tile-date">${dateFormatted}</span>
+          <span class="tile-status">${meta.label}</span>
+        `;
+
+        tile.onclick = () => {
+          selectedDashboardDate = dateKey;
+          renderDashboard();
+        };
+
+        grid.appendChild(tile);
+      });
+
+      renderDetailCard(selectedDashboardDate, logs[selectedDashboardDate]);
+    }
+
+    // DETAIL CARD RENDERER
+    function renderDetailCard(dateKey, entry) {
+      const card = document.getElementById('detailCard');
+      const parts = dateKey.split('-');
+      const dObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      const formattedDate = dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+      if (!entry) {
+        card.innerHTML = `
+          <div class="detail-header">
+            <span class="detail-date">${formattedDate}</span>
+          </div>
+          <div class="detail-empty">Not logged yet</div>
+        `;
+        return;
+      }
+
+      const score = calculateDayScore(entry);
+      const meta = getScoreMeta(score);
+
+      const moodEmojis = {
+        'Good': '😸 Good', 'Okay': '😺 Okay', 'Low': '😿 Low', 'Struggling': '🙀 Struggling'
+      };
+
+      let movementText = 'No';
+      if (entry.movement === true) {
+        movementText = entry.movementMins ? `Yes (${entry.movementMins} mins)` : 'Yes';
+      }
+
+      card.innerHTML = `
+        <div class="detail-header">
+          <span class="detail-date">${formattedDate}</span>
+          <span class="detail-badge" style="background-color: ${meta.bg}; color: ${meta.text};">
+            Score: ${score}/100 · ${meta.label}
+          </span>
+        </div>
+        <div class="detail-list">
+          <div class="detail-item">
+            <span class="detail-item-label">😴 Sleep</span>
+            <span class="detail-item-value">${entry.sleep !== undefined && entry.sleep !== '' ? entry.sleep + ' hrs' : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">📱 Screen Time</span>
+            <span class="detail-item-value">${entry.screenTime !== undefined && entry.screenTime !== '' ? entry.screenTime + ' hrs' : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">🏃 Movement</span>
+            <span class="detail-item-value">${entry.movement !== null ? movementText : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">😰 Stress</span>
+            <span class="detail-item-value">${entry.stress ? entry.stress + ' / 5' : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">😸 Mood</span>
+            <span class="detail-item-value">${entry.mood ? moodEmojis[entry.mood] || entry.mood : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">📝 Note</span>
+            <span class="detail-item-value">${entry.note ? entry.note : 'None'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // TRENDS SCREEN: RANGE SELECTOR
+    function setTrendsRange(days, btn) {
+      currentTrendsDays = days;
+      document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTrendsChart();
+    }
+
+    // TRENDS SCREEN: INLINE SVG LINE CHART
+    function renderTrendsChart() {
+      const container = document.getElementById('chartContainer');
+      const logs = getLogs();
+      const dates = [];
+
+      for (let i = currentTrendsDays - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dates.push(d);
+      }
+
+      const points = dates.map(d => {
+        const key = getFormattedKey(d);
+        const entry = logs[key];
+        const score = calculateDayScore(entry);
+        return { date: d, key: key, score: score };
+      });
+
+      const width = 340;
+      const height = 200;
+      const padding = { top: 20, right: 15, bottom: 35, left: 35 };
+
+      const chartW = width - padding.left - padding.right;
+      const chartH = height - padding.top - padding.bottom;
+
+      // X position generator
+      const getX = (index) => padding.left + (index / (points.length - 1 || 1)) * chartW;
+      // Y position generator (score 0-100)
+      const getY = (score) => {
+        const val = score !== null ? score : 0;
+        return padding.top + chartH - (val / 100) * chartH;
+      };
+
+      // Generate SVG grid lines
+      let gridLinesSvg = '';
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = getY(val);
+        gridLinesSvg += `
+          <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#1e1e1e" stroke-dasharray="3 3"/>
+          <text x="${padding.left - 8}" y="${y + 4}" fill="#666666" font-size="9" text-anchor="end">${val}</text>
+        `;
+      });
+
+      // Build path & dots
+      let pathD = '';
+      let areaD = '';
+      let dotsSvg = '';
+      let xLabelsSvg = '';
+
+      const validPoints = points.filter(p => p.score !== null);
+
+      points.forEach((p, idx) => {
+        const x = getX(idx);
+        const y = getY(p.score);
+
+        // Date X label
+        if (points.length <= 7 || idx % Math.ceil(points.length / 7) === 0 || idx === points.length - 1) {
+          const dateLabel = `${p.date.getDate()}/${p.date.getMonth() + 1}`;
+          xLabelsSvg += `<text x="${x}" y="${height - 10}" fill="#666666" font-size="9" text-anchor="middle">${dateLabel}</text>`;
+        }
+
+        if (p.score !== null) {
+          if (pathD === '') {
+            pathD += `M ${x} ${y}`;
+            areaD += `M ${x} ${height - padding.bottom} L ${x} ${y}`;
+          } else {
+            pathD += ` L ${x} ${y}`;
+            areaD += ` L ${x} ${y}`;
+          }
+
+          const meta = getScoreMeta(p.score);
+          dotsSvg += `
+            <circle cx="${x}" cy="${y}" r="5" fill="${meta.bg}" stroke="#0d0d0d" stroke-width="2" style="cursor:pointer;" onclick="selectTrendsPoint('${p.key}')"/>
+          `;
+        }
+      });
+
+      if (areaD !== '') {
+        const lastX = getX(points.length - 1);
+        areaD += ` L ${lastX} ${height - padding.bottom} Z`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="trends-svg">
+          <defs>
+            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          ${gridLinesSvg}
+          ${xLabelsSvg}
+          ${areaD ? `<path d="${areaD}" fill="url(#chartGradient)"/>` : ''}
+          ${pathD ? `<path d="${pathD}" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+          ${dotsSvg}
+        </svg>
+      `;
+    }
+
+    function selectTrendsPoint(dateKey) {
+      const logs = getLogs();
+      const card = document.getElementById('trendsDetailCard');
+      const parts = dateKey.split('-');
+      const dObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      const formattedDate = dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      const entry = logs[dateKey];
+
+      if (!entry) {
+        card.innerHTML = `<div class="detail-empty">No log entry for ${formattedDate}</div>`;
+        return;
+      }
+
+      const score = calculateDayScore(entry);
+      const meta = getScoreMeta(score);
+
+      card.innerHTML = `
+        <div class="detail-header">
+          <span class="detail-date">${formattedDate}</span>
+          <span class="detail-badge" style="background-color: ${meta.bg}; color: ${meta.text};">
+            Score: ${score}/100 · ${meta.label}
+          </span>
+        </div>
+        <div class="detail-list">
+          <div class="detail-item">
+            <span class="detail-item-label">😴 Sleep</span>
+            <span class="detail-item-value">${entry.sleep || '—'} hrs</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">😰 Stress</span>
+            <span class="detail-item-value">${entry.stress ? entry.stress + ' / 5' : '—'}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-item-label">😸 Mood</span>
+            <span class="detail-item-value">${entry.mood || '—'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // EXPORT DATA (JSON)
+    function exportDataJSON() {
+      const exportObject = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: userSettings,
+        logs: getLogs()
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObject, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `ca_balance_tracker_backup_${getTodayKey()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+
+      showSavedToast('Backup Downloaded 📥');
+    }
+
+    // IMPORT DATA (JSON)
+    function handleImportFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.logs) {
+            saveLogs(imported.logs);
+            if (imported.settings) {
+              userSettings = Object.assign({}, userSettings, imported.settings);
+              localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+              loadSettings();
+            }
+            loadTodayData();
+            showSavedToast('Data Imported Successfully ✓');
+          } else {
+            alert('Invalid backup file format.');
+          }
+        } catch (err) {
+          alert('Error reading JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // DOUBLE CONFIRMATION RESET MODAL
+    function openResetModalStep1() {
+      resetModalStep = 1;
+      document.getElementById('modalTitle').textContent = 'Reset All Data?';
+      document.getElementById('modalText').textContent = 'This will permanently delete all logged entries and custom settings. This action cannot be undone.';
+      document.getElementById('modalInputWrap').style.display = 'none';
+      document.getElementById('modalConfirmBtn').textContent = 'Next';
+      document.getElementById('resetModal').classList.add('active');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('active');
+      resetModalStep = 0;
+    }
+
+    function handleModalConfirm() {
+      if (resetModalStep === 1) {
+        resetModalStep = 2;
+        document.getElementById('modalTitle').textContent = 'Final Confirmation';
+        document.getElementById('modalText').textContent = 'To proceed with deleting everything, type RESET below:';
+        document.getElementById('modalInputWrap').style.display = 'block';
+        document.getElementById('modalConfirmInput').value = '';
+        document.getElementById('modalConfirmBtn').textContent = 'DELETE ALL';
+      } else if (resetModalStep === 2) {
+        const val = document.getElementById('modalConfirmInput').value.trim();
+        if (val === 'RESET') {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SETTINGS_KEY);
+          userSettings = { targetSleepMin: 7, burnoutSleep: 6, burnoutStress: 4 };
+          loadSettings();
+          
+          // Clear inputs
+          document.getElementById('sleepInput').value = '';
+          document.getElementById('screenTimeInput').value = '';
+          document.getElementById('movementMinsInput').value = '';
+          document.getElementById('noteInput').value = '';
+          setMovement(null, false);
+          setStress(null, false);
+          setMood(null, false);
+
+          closeResetModal();
+          showSavedToast('All Data Reset ✓');
+        } else {
+          alert('Please type RESET exactly to confirm.');
+        }
+      }
+    }
+
+    // PHASE 2 SIMULATION TEST TOOL
+    function simulate3BadDays() {
+      const logs = getLogs();
+      for (let i = 0; i < 3; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dateKey = getFormattedKey(d);
+        logs[dateKey] = {
+          sleep: '5',
+          screenTime: '4',
+          movement: false,
+          movementMins: '',
+          stress: 4,
+          mood: 'Struggling',
+          note: 'Simulated bad day'
+        };
+      }
+      saveLogs(logs);
+      loadTodayData();
+      showSavedToast('Simulated 3 Bad Days ⚠️');
+    }
+
+    function simulateInterruptedStreak() {
+      const logs = getLogs();
+      
+      // Today: Bad Day
+      logs[getFormattedKey(new Date())] = { sleep: '5', stress: 4, mood: 'Struggling', note: 'Simulated Bad Day' };
+
+      // Yesterday: Good Day
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      logs[getFormattedKey(yesterday)] = { sleep: '8', stress: 1, mood: 'Good', note: 'Simulated Good Day' };
+
+      // 2 Days Ago: Bad Day
+      const twoDaysAgo = new Date(); twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+      logs[getFormattedKey(twoDaysAgo)] = { sleep: '5', stress: 5, mood: 'Low', note: 'Simulated Bad Day' };
+
+      saveLogs(logs);
+      loadTodayData();
+      showSavedToast('Simulated Interrupted Streak ✅');
+    }
+
+    function clearSimulatedData() {
+      const logs = getLogs();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        delete logs[getFormattedKey(d)];
+      }
+      saveLogs(logs);
+      loadTodayData();
+      showSavedToast('Cleared Test Data 🧹');
+    }
+  </script>
+</body>
+</html>
